@@ -142,6 +142,9 @@ public:
         if (state->hasPendingPoison)
             PoisonOnUpdate(player, state);
 
+        if (state->pendingBox)
+            LockpickOnUpdate(player, state);
+
         if (!config.comboEnabled)
             return;
 

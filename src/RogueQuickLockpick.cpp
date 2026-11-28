@@ -11,6 +11,10 @@
  * response or a loot release for it, so a right-click Pick Lock that doesn't end in the loot
  * window sends the release.
  *
+ * A pick that fails when its cast bar completes (an orange lock's "Try again") ends without the
+ * cast or cancel hook running; the next player update spots that no Pick Lock is being cast and
+ * gives the box back, so it can be picked again.
+ *
  * Changes from the original: playerbots are excluded through the shared check (which fails the
  * build instead of silently including bots if the core renames it), the all-spells hook rejects
  * non-players before looking at spell effects, and the state lives in the module's single
@@ -168,5 +172,19 @@ namespace ClassTweaks
     {
         if (spell->GetSpellInfo()->Id == SPELL_PICK_LOCK)
             FinishPendingPick(player, spell->m_targets.GetItemTargetGUID(), false);
+    }
+    // A right-click Pick Lock that ended without finishing or being cancelled: the lockpicking
+    // roll failing when the cast bar completes ("Try again"). The core then just ends the spell,
+    // with neither the cast nor the cancel hook, so this catches it on the next update: no Pick
+    // Lock being cast any more means the pick is over. Only runs while a pick is pending.
+    void LockpickOnUpdate(Player* player, PlayerState* state)
+    {
+        Spell const* current = player->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        if (current && current->GetSpellInfo()->Id == SPELL_PICK_LOCK)
+            return;
+
+        ObjectGuid box = state->pendingBox;
+        state->pendingBox.Clear();
+        player->SendLootRelease(box);
     }
 }
