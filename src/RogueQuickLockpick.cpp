@@ -102,7 +102,6 @@ namespace
         if (Item* item = player->GetItemByGuid(box))
             player->SendEquipError(EQUIP_ERR_ITEM_LOCKED, item, nullptr);
     }
-    }
 }
 
 namespace ClassTweaks
