@@ -6,7 +6,13 @@
  *   right-click a locked box  Pick Lock is cast on it, with every normal check (cast time,
  *                             moving interrupts it, skill too low or an orange lock's "Try
  *                             again" fails with the usual message)
- *   the box comes unlocked    it opens, as a second right-click would
+ *   the box comes unlocked    it opens (Lockpick.RightClickOpens = 1), or is handed back
+ *                             unlocked for a second right-click, which uses the client's
+ *                             auto-loot (Lockpick.RightClickOpens = 0)
+ *
+ * The client only shows loot it asked for, and decides on auto-loot when it asks. A right-click
+ * pick's loot window opens because the client asked when it was right-clicked, but it doesn't
+ * auto-loot; Pick Lock from the spellbook or a key just unlocks the box, as in stock.
  *
  * The client grays an item out when it sends CMSG_OPEN_ITEM and gives it back on the loot window
  * or on an item error for it. A right-click pick that fails or is interrupted sends the core's
@@ -95,12 +101,19 @@ namespace
         return item;
     }
 
-    // Gives a grayed-out box back to the client without opening it, with the error the core's own
+    // Gives a grayed-out, still locked box back to the client, with the error the core's own
     // handler sends for a locked box. If the box is gone there is nothing to give back.
     void GiveBoxBack(Player* player, ObjectGuid box)
     {
         if (Item* item = player->GetItemByGuid(box))
             player->SendEquipError(EQUIP_ERR_ITEM_LOCKED, item, nullptr);
+    }
+
+    // Gives a grayed-out box back unlocked, for a second right-click: the item result with no
+    // error, which shows no message.
+    void HandBackUnlocked(Player* player)
+    {
+        player->SendEquipError(EQUIP_ERR_OK, nullptr, nullptr);
     }
 }
 
@@ -146,34 +159,28 @@ namespace ClassTweaks
         return false;
     }
 
-    // Runs after the cast's effects, so a box Pick Lock or a key just opened is unlocked by now.
-    // A right-click pick always opens the box (that's what the player asked for);
-    // OpenAfterUnlock covers Pick Lock from the spellbook and skeleton keys.
+    // Runs after the cast's effects, so a box a right-click pick just opened is unlocked by now.
     void LockpickOnSpellCast(Player* player, Spell* spell, SpellInfo const* spellInfo)
     {
         if (!spellInfo->HasEffect(SPELL_EFFECT_OPEN_LOCK))
             return;
 
         ObjectGuid const target = spell->m_targets.GetItemTargetGUID();
-        bool rightClick = false;
-        if (target && player->getClass() == CLASS_ROGUE)
-        {
-            PlayerState* state = GetState(player);
-            rightClick = state->pendingBox == target;
-            if (rightClick)
-                state->pendingBox.Clear();
-        }
-
-        if (!rightClick && !config.lockpickOpenAfterUnlock)
+        PlayerState* state = GetState(player);
+        if (!target || state->pendingBox != target)
             return;
 
-        bool opened = false;
-        if (Item* item = OwnBoxTarget(spell, player))
-            if (!item->IsLocked())
-                opened = OpenBox(player, item);
+        state->pendingBox.Clear();
 
-        if (rightClick && !opened)
+        Item* item = OwnBoxTarget(spell, player);
+        if (!item || item->IsLocked())
+        {
             GiveBoxBack(player, target);
+            return;
+        }
+
+        if (!config.lockpickRightClickOpens || !OpenBox(player, item))
+            HandBackUnlocked(player);
     }
 
     // A right-click Pick Lock that was interrupted: give the grayed-out box back.

@@ -61,7 +61,7 @@ public:
         config.comboKeepAfterKill      = sConfigMgr->GetOption<uint32>("ClassTweaks.Rogue.ComboPoints.KeepAfterKill", 20000);
 
         config.lockpickRightClick      = sConfigMgr->GetOption<bool>("ClassTweaks.Rogue.Lockpick.RightClick", true);
-        config.lockpickOpenAfterUnlock = sConfigMgr->GetOption<bool>("ClassTweaks.Rogue.Lockpick.OpenAfterUnlock", true);
+        config.lockpickRightClickOpens = sConfigMgr->GetOption<bool>("ClassTweaks.Rogue.Lockpick.RightClickOpens", true);
 
         // 0 or 60 = stock: leave the core's duration alone.
         uint32 const poisonMinutes     = sConfigMgr->GetOption<uint32>("ClassTweaks.Rogue.Poison.DurationMinutes", 60);
@@ -202,16 +202,14 @@ public:
     // After the cast's effects (instant and cast-time spells; poisons and Pick Lock are both).
     void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
     {
-        Player* player = caster ? caster->ToPlayer() : nullptr;
-        if (!player || !IsRealPlayer(player))
+        Player* player = AsRealClass(caster, CLASS_ROGUE);
+        if (!player)
             return;
 
-        // Any class: a skeleton key (blacksmiths) also opens the box right away.
-        if (config.lockpickOpenAfterUnlock || config.lockpickRightClick)
+        if (config.lockpickRightClick)
             LockpickOnSpellCast(player, spell, spellInfo);
 
-        if (player->getClass() == CLASS_ROGUE)
-            PoisonOnSpellCast(player, spell, spellInfo);
+        PoisonOnSpellCast(player, spell, spellInfo);
     }
 
     void OnSpellCastCancel(Spell* spell, Unit* caster, SpellInfo const* /*spellInfo*/, bool /*bySelf*/) override

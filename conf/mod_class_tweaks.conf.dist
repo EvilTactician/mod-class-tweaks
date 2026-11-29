@@ -31,19 +31,20 @@ ClassTweaks.Rogue.ComboPoints.KeepAfterKill = 20000
 
 #
 #    ClassTweaks.Rogue.Lockpick.RightClick
-#    ClassTweaks.Rogue.Lockpick.OpenAfterUnlock
+#    ClassTweaks.Rogue.Lockpick.RightClickOpens
 #        Description: RightClick: right-clicking a locked box in your bags casts Pick Lock on it.
 #                     Boxes that need a key, or that are above your lockpicking skill, behave
 #                     as in stock.
-#                     OpenAfterUnlock: a box in your bags opens as soon as it is unlocked by Pick
-#                     Lock from the spellbook or a skeleton key (any class). A right-clicked box
-#                     always opens once picked.
-#                     Picking a box in the trade window for someone else works as in stock.
-#        Default:     1 (RightClick), 1 (OpenAfterUnlock)
+#                     RightClickOpens: 1 = once picked, the box opens (the loot window shows, but
+#                     the client doesn't auto-loot it). 0 = once picked, the box is handed back
+#                     unlocked; right-click it again to open it with your normal auto-loot.
+#                     Pick Lock from the spellbook, skeleton keys, and picking a box in the trade
+#                     window for someone else work as in stock.
+#        Default:     1 (RightClick), 1 (RightClickOpens)
 #
 
 ClassTweaks.Rogue.Lockpick.RightClick = 1
-ClassTweaks.Rogue.Lockpick.OpenAfterUnlock = 1
+ClassTweaks.Rogue.Lockpick.RightClickOpens = 1
 
 #
 #    ClassTweaks.Rogue.Poison.DurationMinutes
