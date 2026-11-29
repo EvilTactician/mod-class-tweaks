@@ -24,7 +24,7 @@ class SpellInfo;
 class Unit;
 class WorldPacket;
 
-#define CLASS_TWEAKS_VERSION "1.1.0"
+#define CLASS_TWEAKS_VERSION "1.1.6"
 
 namespace ClassTweaks
 {
@@ -36,7 +36,6 @@ namespace ClassTweaks
 
         // Rogue: quick lockpick
         bool lockpickRightClick = true;
-        bool lockpickOpenAfterUnlock = true;
 
         // Rogue: poisons
         uint32 poisonDurationMs = 0;          // 0 = stock (1 hour)
@@ -158,6 +157,7 @@ namespace ClassTweaks
     bool LockpickOnOpenItem(Player* player, WorldPacket const& packet);  // false = packet handled
     void LockpickOnSpellCast(Player* player, Spell* spell, SpellInfo const* spellInfo);
     void LockpickOnSpellCastCancel(Player* player, Spell* spell);
+    void LockpickOnUpdate(Player* player, PlayerState* state);
 
     // Rogue: poisons (RoguePoisons.cpp)
     void PoisonBuildTables();

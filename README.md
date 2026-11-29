@@ -4,7 +4,7 @@
 
 ![Interface Version](https://img.shields.io/badge/Interface-30300-blue)
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-1.1.0-green)](https://github.com/EvilTactician/mod-class-tweaks)
+[![Version](https://img.shields.io/badge/Version-1.1.6-green)](https://github.com/EvilTactician/mod-class-tweaks)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 **AzerothCore module (WotLK 3.3.5a) with class quality-of-life and balance tweaks. No client patch needed. Only real players are affected; playerbots keep stock behaviour. Every feature can be switched off or tuned in `mod_class_tweaks.conf`.**
@@ -22,7 +22,7 @@ rather than silently treating bots as players.
   event-driven). Points move to the next hostile target you select or use a builder on; points from a target
   that died wait a configurable time.
 - **Quick lockpick** (based on [buildthehomelab/wow-mod-quick-lockpick](https://github.com/buildthehomelab/wow-mod-quick-lockpick)).
-  Right-click a locked box to Pick Lock it; it opens as soon as it unlocks (also with skeleton keys, any class).
+  Right-click a locked box to Pick Lock it; it opens once picked.
 - **Poison duration**: configurable (stock 60 minutes by default).
 - **Poison auto-apply**: when a poison runs out on the main or off hand, the same poison (same rank) is taken
   from your bags and put back on that weapon. In dungeons and raids, optionally everywhere. Per character via
@@ -57,7 +57,7 @@ rather than silently treating bots as players.
 The worldserver log shows on startup:
 
 ```
-mod-class-tweaks 1.1.0: N rogue poison enchants found (N poison items, N proc spells).
+mod-class-tweaks 1.1.6: N rogue poison enchants found (N poison items, N proc spells).
 mod-class-tweaks: Find Weakness poison bypass ready (N spells).
 mod-class-tweaks: N Holy Concentration ranks found.
 ```
