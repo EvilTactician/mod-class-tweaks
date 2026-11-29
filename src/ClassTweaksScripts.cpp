@@ -98,7 +98,21 @@ public:
 class ClassTweaksServerScript : public ServerScript
 {
 public:
-    ClassTweaksServerScript() : ServerScript("ClassTweaksServerScript", { SERVERHOOK_CAN_PACKET_RECEIVE }) { }
+    ClassTweaksServerScript() : ServerScript("ClassTweaksServerScript", { SERVERHOOK_CAN_PACKET_RECEIVE, SERVERHOOK_CAN_PACKET_SEND }) { }
+
+    // Only sessions with a client get here (playerbots have none). Only one opcode, sent rarely,
+    // goes past the first line.
+    bool CanPacketSend(WorldSession* session, WorldPacket const& packet) override
+    {
+        if (packet.GetOpcode() != SMSG_CAST_FAILED || !config.lockpickRightClick)
+            return true;
+
+        Player* player = session ? session->GetPlayer() : nullptr;
+        if (!player || player->getClass() != CLASS_ROGUE)
+            return true;
+
+        return LockpickOnCastFailedPacket(player, packet);
+    }
 
     // Both opcodes are handled with the player's map (or world session) update, where nothing
     // else touches the player.
