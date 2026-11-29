@@ -61,7 +61,6 @@ public:
         config.comboKeepAfterKill      = sConfigMgr->GetOption<uint32>("ClassTweaks.Rogue.ComboPoints.KeepAfterKill", 20000);
 
         config.lockpickRightClick      = sConfigMgr->GetOption<bool>("ClassTweaks.Rogue.Lockpick.RightClick", true);
-        config.lockpickRightClickOpens = sConfigMgr->GetOption<bool>("ClassTweaks.Rogue.Lockpick.RightClickOpens", true);
 
         // 0 or 60 = stock: leave the core's duration alone.
         uint32 const poisonMinutes     = sConfigMgr->GetOption<uint32>("ClassTweaks.Rogue.Poison.DurationMinutes", 60);

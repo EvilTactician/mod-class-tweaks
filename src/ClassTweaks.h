@@ -24,7 +24,7 @@ class SpellInfo;
 class Unit;
 class WorldPacket;
 
-#define CLASS_TWEAKS_VERSION "1.1.5"
+#define CLASS_TWEAKS_VERSION "1.1.6"
 
 namespace ClassTweaks
 {
@@ -36,7 +36,6 @@ namespace ClassTweaks
 
         // Rogue: quick lockpick
         bool lockpickRightClick = true;
-        bool lockpickRightClickOpens = true;  // false = hand the picked box back for a second right-click
 
         // Rogue: poisons
         uint32 poisonDurationMs = 0;          // 0 = stock (1 hour)

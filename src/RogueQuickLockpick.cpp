@@ -6,13 +6,11 @@
  *   right-click a locked box  Pick Lock is cast on it, with every normal check (cast time,
  *                             moving interrupts it, skill too low or an orange lock's "Try
  *                             again" fails with the usual message)
- *   the box comes unlocked    it opens (Lockpick.RightClickOpens = 1), or is handed back
- *                             unlocked for a second right-click, which uses the client's
- *                             auto-loot (Lockpick.RightClickOpens = 0)
+ *   the box comes unlocked    it opens, as a second right-click would
  *
- * The client only shows loot it asked for, and decides on auto-loot when it asks. A right-click
- * pick's loot window opens because the client asked when it was right-clicked, but it doesn't
- * auto-loot; Pick Lock from the spellbook or a key just unlocks the box, as in stock.
+ * The client only shows loot it asked for: a right-click pick's loot window opens because the
+ * client asked when the box was right-clicked. Pick Lock from the spellbook or a key just
+ * unlocks the box, as in stock.
  *
  * The client grays an item out when it sends CMSG_OPEN_ITEM and gives it back on the loot window
  * or on an item error for it. A right-click pick that fails or is interrupted sends the core's
@@ -108,13 +106,6 @@ namespace
         if (Item* item = player->GetItemByGuid(box))
             player->SendEquipError(EQUIP_ERR_ITEM_LOCKED, item, nullptr);
     }
-
-    // Gives a grayed-out box back unlocked, for a second right-click: the item result with no
-    // error, which shows no message.
-    void HandBackUnlocked(Player* player)
-    {
-        player->SendEquipError(EQUIP_ERR_OK, nullptr, nullptr);
-    }
 }
 
 namespace ClassTweaks
@@ -179,8 +170,8 @@ namespace ClassTweaks
             return;
         }
 
-        if (!config.lockpickRightClickOpens || !OpenBox(player, item))
-            HandBackUnlocked(player);
+        if (!OpenBox(player, item))
+            GiveBoxBack(player, target);
     }
 
     // A right-click Pick Lock that was interrupted: give the grayed-out box back.
