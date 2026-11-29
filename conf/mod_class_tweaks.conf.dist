@@ -35,8 +35,9 @@ ClassTweaks.Rogue.ComboPoints.KeepAfterKill = 20000
 #        Description: RightClick: right-clicking a locked box in your bags casts Pick Lock on it.
 #                     Boxes that need a key, or that are above your lockpicking skill, behave
 #                     as in stock.
-#                     OpenAfterUnlock: a box in your bags opens as soon as it is unlocked, by
-#                     Pick Lock or a skeleton key (any class).
+#                     OpenAfterUnlock: a box in your bags opens as soon as it is unlocked by Pick
+#                     Lock from the spellbook or a skeleton key (any class). A right-clicked box
+#                     always opens once picked.
 #                     Picking a box in the trade window for someone else works as in stock.
 #        Default:     1 (RightClick), 1 (OpenAfterUnlock)
 #

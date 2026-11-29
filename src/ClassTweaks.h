@@ -24,7 +24,7 @@ class SpellInfo;
 class Unit;
 class WorldPacket;
 
-#define CLASS_TWEAKS_VERSION "1.1.1"
+#define CLASS_TWEAKS_VERSION "1.1.2"
 
 namespace ClassTweaks
 {

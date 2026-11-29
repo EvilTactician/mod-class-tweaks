@@ -1,24 +1,23 @@
 /*
  * mod-class-tweaks (Rogue): open a lockbox in one step.
  *
- * Based on buildthehomelab/wow-mod-quick-lockpick (MIT). Behaviour is unchanged:
+ * Based on buildthehomelab/wow-mod-quick-lockpick (MIT):
  *
  *   right-click a locked box  Pick Lock is cast on it, with every normal check (cast time,
- *                             moving interrupts it, skill too low fails with the usual message)
+ *                             moving interrupts it, skill too low or an orange lock's "Try
+ *                             again" fails with the usual message)
  *   the box comes unlocked    it opens, as a second right-click would
  *
- * The client grays an item out when it sends CMSG_OPEN_ITEM and only gives it back on a loot
- * response or a loot release for it, so a right-click Pick Lock that doesn't end in the loot
- * window sends the release.
+ * The client grays an item out when it sends CMSG_OPEN_ITEM and gives it back on the loot window
+ * or on an item error for it. A right-click pick that fails or is interrupted sends the core's
+ * own "Item is locked" error for the box (what its handler sends for a locked box), so the box
+ * can be right-clicked again. The original sent SMSG_LOOT_RELEASE_RESPONSE instead, which with
+ * no loot window open leaves the box grayed out or crashes the client.
  *
- * A pick that fails when its cast bar completes (an orange lock's "Try again") ends without the
- * cast or cancel hook running; the next player update spots that no Pick Lock is being cast and
- * gives the box back, so it can be picked again.
- *
- * Changes from the original: playerbots are excluded through the shared check (which fails the
- * build instead of silently including bots if the core renames it), the all-spells hook rejects
- * non-players before looking at spell effects, and the state lives in the module's single
- * per-player DataMap entry.
+ * Changes from the original: the item error above, playerbots are excluded through the shared
+ * check (which fails the build instead of silently including bots if the core renames it), the
+ * all-spells hook rejects non-players before looking at spell effects, and the state lives in
+ * the module's single per-player DataMap entry.
  */
 
 #include "ClassTweaks.h"
@@ -94,19 +93,12 @@ namespace
         return item;
     }
 
-    // Ends a right-click Pick Lock on this box. Without the loot window the client needs a release.
-    void FinishPendingPick(Player* player, ObjectGuid box, bool opened)
+    // Gives a grayed-out box back to the client without opening it, with the error the core's own
+    // handler sends for a locked box. If the box is gone there is nothing to give back.
+    void GiveBoxBack(Player* player, ObjectGuid box)
     {
-        if (!box)
-            return;
-
-        PlayerState* state = GetState(player);
-        if (state->pendingBox != box)
-            return;
-
-        state->pendingBox.Clear();
-        if (!opened)
-            player->SendLootRelease(box);
+        if (Item* item = player->GetItemByGuid(box))
+            player->SendEquipError(EQUIP_ERR_ITEM_LOCKED, item, nullptr);
     }
 }
 
@@ -138,45 +130,67 @@ namespace ClassTweaks
         targets.SetItemTarget(item);
 
         // Marked before the cast: a cast with no cast time finishes inside CastSpell. A failed
-        // cast already shows its reason; give the grayed-out box back.
+        // cast (skill too low, or the lockpicking roll on an orange lock: "Try again") already
+        // shows its reason; give the grayed-out box back.
         ObjectGuid box = item->GetGUID();
         PlayerState* state = GetState(player);
         state->pendingBox = box;
         if (player->CastSpell(targets, pickLock, nullptr, TRIGGERED_NONE) != SPELL_CAST_OK)
         {
             state->pendingBox.Clear();
-            player->SendLootRelease(box);
+            GiveBoxBack(player, box);
         }
 
         return false;
     }
 
     // Runs after the cast's effects, so a box Pick Lock or a key just opened is unlocked by now.
+    // A right-click pick always opens the box (that's what the player asked for);
+    // OpenAfterUnlock covers Pick Lock from the spellbook and skeleton keys.
     void LockpickOnSpellCast(Player* player, Spell* spell, SpellInfo const* spellInfo)
     {
         if (!spellInfo->HasEffect(SPELL_EFFECT_OPEN_LOCK))
             return;
 
-        bool opened = false;
-        if (config.lockpickOpenAfterUnlock)
-            if (Item* item = OwnBoxTarget(spell, player))
-                if (!item->IsLocked())
-                    opened = OpenBox(player, item);
+        ObjectGuid const target = spell->m_targets.GetItemTargetGUID();
+        bool rightClick = false;
+        if (target && player->getClass() == CLASS_ROGUE)
+        {
+            PlayerState* state = GetState(player);
+            rightClick = state->pendingBox == target;
+            if (rightClick)
+                state->pendingBox.Clear();
+        }
 
-        FinishPendingPick(player, spell->m_targets.GetItemTargetGUID(), opened);
+        if (!rightClick && !config.lockpickOpenAfterUnlock)
+            return;
+
+        bool opened = false;
+        if (Item* item = OwnBoxTarget(spell, player))
+            if (!item->IsLocked())
+                opened = OpenBox(player, item);
+
+        if (rightClick && !opened)
+            GiveBoxBack(player, target);
     }
 
-    // A right-click Pick Lock that was interrupted: give the grayed-out box back. Only the GUID
-    // is used; the item may already be gone.
+    // A right-click Pick Lock that was interrupted: give the grayed-out box back.
     void LockpickOnSpellCastCancel(Player* player, Spell* spell)
     {
-        if (spell->GetSpellInfo()->Id == SPELL_PICK_LOCK)
-            FinishPendingPick(player, spell->m_targets.GetItemTargetGUID(), false);
+        if (spell->GetSpellInfo()->Id != SPELL_PICK_LOCK)
+            return;
+
+        ObjectGuid const target = spell->m_targets.GetItemTargetGUID();
+        PlayerState* state = GetState(player);
+        if (!target || state->pendingBox != target)
+            return;
+
+        state->pendingBox.Clear();
+        GiveBoxBack(player, target);
     }
-    // A right-click Pick Lock that ended without finishing or being cancelled: the lockpicking
-    // roll failing when the cast bar completes ("Try again"). The core then just ends the spell,
-    // with neither the cast nor the cancel hook, so this catches it on the next update: no Pick
-    // Lock being cast any more means the pick is over. Only runs while a pick is pending.
+
+    // Safety net: a right-click Pick Lock that ended without the cast or cancel hook running.
+    // No Pick Lock being cast any more means the pick is over. Only runs while a pick is pending.
     void LockpickOnUpdate(Player* player, PlayerState* state)
     {
         Spell const* current = player->GetCurrentSpell(CURRENT_GENERIC_SPELL);
@@ -185,6 +199,6 @@ namespace ClassTweaks
 
         ObjectGuid box = state->pendingBox;
         state->pendingBox.Clear();
-        player->SendLootRelease(box);
+        GiveBoxBack(player, box);
     }
 }
