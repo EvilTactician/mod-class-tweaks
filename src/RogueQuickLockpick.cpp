@@ -13,12 +13,8 @@
  * own "Item is locked" error for the box (what its handler sends for a locked box), so the box
  * can be right-clicked again.
  *
- * The client didn't start this Pick Lock itself, and a cast failure for it (SMSG_CAST_FAILED,
- * cast count 0) arriving while the client is waiting on the box crashes the client. While a
- * right-click pick is pending, that one packet is held back; the reason is shown as on-screen
- * text instead. So a failed or interrupted pick only sends packets the core's own handlers send
- * for a locked box. (The original also used SMSG_LOOT_RELEASE_RESPONSE to give the box back,
- * which the client doesn't honour without a loot window; that is gone too.)
+ * (The original used SMSG_LOOT_RELEASE_RESPONSE to give the box back, which the client doesn't
+ * honour without a loot window open, so the box stayed grayed out until relog.)
  *
  * Changes from the original: the item error above, playerbots are excluded through the shared
  * check (which fails the build instead of silently including bots if the core renames it), the
@@ -106,16 +102,6 @@ namespace
         if (Item* item = player->GetItemByGuid(box))
             player->SendEquipError(EQUIP_ERR_ITEM_LOCKED, item, nullptr);
     }
-
-    // Why a right-click pick failed, as on-screen text (the cast failure packet is held back).
-    void ShowFailure(Player* player, SpellCastResult result)
-    {
-        switch (result)
-        {
-            case SPELL_FAILED_TRY_AGAIN:      player->GetSession()->SendAreaTriggerMessage("Pick Lock failed. Try again."); break;
-            case SPELL_FAILED_LOW_CASTLEVEL:  player->GetSession()->SendAreaTriggerMessage("Your lockpicking skill is too low."); break;
-            default:                          player->GetSession()->SendAreaTriggerMessage("Pick Lock failed."); break;
-        }
     }
 }
 
@@ -146,19 +132,16 @@ namespace ClassTweaks
         SpellCastTargets targets;
         targets.SetItemTarget(item);
 
-        // Marked before the cast: a cast with no cast time finishes inside CastSpell, and the
-        // cast failure packet is held back while a pick is pending. A failed cast (skill too low,
-        // or the lockpicking roll on an orange lock, which happens as the cast starts): give the
-        // grayed-out box back and show why.
+        // Marked before the cast: a cast with no cast time finishes inside CastSpell. A failed
+        // cast (skill too low, or the lockpicking roll on an orange lock, which happens as the
+        // cast starts) already shows its reason; give the grayed-out box back.
         ObjectGuid box = item->GetGUID();
         PlayerState* state = GetState(player);
         state->pendingBox = box;
-        SpellCastResult result = player->CastSpell(targets, pickLock, nullptr, TRIGGERED_NONE);
-        if (result != SPELL_CAST_OK)
+        if (player->CastSpell(targets, pickLock, nullptr, TRIGGERED_NONE) != SPELL_CAST_OK)
         {
             state->pendingBox.Clear();
             GiveBoxBack(player, box);
-            ShowFailure(player, result);
         }
 
         return false;
@@ -207,17 +190,6 @@ namespace ClassTweaks
 
         state->pendingBox.Clear();
         GiveBoxBack(player, target);
-    }
-
-    // SMSG_CAST_FAILED about to go to a rogue. Returns false to hold back the failure of a
-    // right-click Pick Lock (cast count 0: the client didn't start it), which crashes the client.
-    bool LockpickOnCastFailedPacket(Player* player, WorldPacket const& packet)
-    {
-        // castCount (uint8), spellId (uint32), result (uint8), ...
-        if (packet.size() < 6 || packet.read<uint8>(0) != 0 || packet.read<uint32>(1) != SPELL_PICK_LOCK)
-            return true;
-
-        return !GetState(player)->pendingBox;
     }
 
     // Safety net: a right-click Pick Lock that ended without the cast or cancel hook running.

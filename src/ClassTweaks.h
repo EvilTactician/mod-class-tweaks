@@ -24,7 +24,7 @@ class SpellInfo;
 class Unit;
 class WorldPacket;
 
-#define CLASS_TWEAKS_VERSION "1.1.3"
+#define CLASS_TWEAKS_VERSION "1.1.4"
 
 namespace ClassTweaks
 {
@@ -159,7 +159,6 @@ namespace ClassTweaks
     void LockpickOnSpellCast(Player* player, Spell* spell, SpellInfo const* spellInfo);
     void LockpickOnSpellCastCancel(Player* player, Spell* spell);
     void LockpickOnUpdate(Player* player, PlayerState* state);
-    bool LockpickOnCastFailedPacket(Player* player, WorldPacket const& packet);  // false = hold back
 
     // Rogue: poisons (RoguePoisons.cpp)
     void PoisonBuildTables();
