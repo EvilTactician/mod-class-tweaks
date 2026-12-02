@@ -115,6 +115,21 @@ ClassTweaks.Rogue.FindWeakness.Notify = 1
 ClassTweaks.Rogue.Rupture.DamageMultiplier = 1.5
 
 ###################################################################################################
+# DRUID
+###################################################################################################
+
+#
+#    ClassTweaks.Druid.ComboPoints.Enable
+#        Description: Combo points follow a druid in Cat Form from target to target, exactly as
+#                     ClassTweaks.Rogue.ComboPoints does for rogues, and points from a target that
+#                     died wait ClassTweaks.Rogue.ComboPoints.KeepAfterKill. In any other form
+#                     combo points behave as in stock.
+#        Default:     1
+#
+
+ClassTweaks.Druid.ComboPoints.Enable = 1
+
+###################################################################################################
 # PRIEST
 ###################################################################################################
 

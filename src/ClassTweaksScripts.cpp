@@ -60,6 +60,9 @@ public:
         config.comboEnabled            = sConfigMgr->GetOption<bool>("ClassTweaks.Rogue.ComboPoints.Enable", true);
         config.comboKeepAfterKill      = sConfigMgr->GetOption<uint32>("ClassTweaks.Rogue.ComboPoints.KeepAfterKill", 20000);
 
+        // Druid
+        config.druidComboEnabled       = sConfigMgr->GetOption<bool>("ClassTweaks.Druid.ComboPoints.Enable", true);
+
         config.lockpickRightClick      = sConfigMgr->GetOption<bool>("ClassTweaks.Rogue.Lockpick.RightClick", true);
 
         // 0 or 60 = stock: leave the core's duration alone.
@@ -108,15 +111,19 @@ public:
             return true;
 
         Player* player = session ? session->GetPlayer() : nullptr;
-        if (!player || !player->IsInWorld() || !IsRealClass(player, CLASS_ROGUE))
+        if (!player || !player->IsInWorld())
             return true;
 
         if (opcode == CMSG_SET_SELECTION)
         {
-            if (config.comboEnabled && packet.size() >= 8)
+            bool const combo = player->getClass() == CLASS_ROGUE ? (config.comboEnabled && IsRealPlayer(player)) : IsComboDruid(player);
+            if (combo && packet.size() >= 8)
                 ComboOnSelect(player, ObjectGuid(packet.read<uint64>(0)));
             return true;
         }
+
+        if (!IsRealClass(player, CLASS_ROGUE))
+            return true;
 
         if (config.lockpickRightClick)
             return LockpickOnOpenItem(player, packet);
@@ -133,6 +140,12 @@ public:
 
     void OnPlayerUpdate(Player* player, uint32 /*diff*/) override
     {
+        if (player->getClass() == CLASS_DRUID)
+        {
+            OnDruidUpdate(player);
+            return;
+        }
+
         if (!IsRealClass(player, CLASS_ROGUE))
             return;
 
@@ -149,9 +162,25 @@ public:
 
         if (!player->IsAlive())
         {
-            state->lastPoints = 0;
-            state->lastTarget.Clear();
-            state->savedPoints = 0;
+            ComboReset(state);
+            return;
+        }
+
+        ComboOnUpdate(player, state);
+    }
+
+    // Druids: combo points follow them only in Cat Form. In any other form (or dead, or with the
+    // option off) whatever was tracked is forgotten, so combo points behave as in stock there.
+    static void OnDruidUpdate(Player* player)
+    {
+        if (!config.druidComboEnabled || !IsRealPlayer(player))
+            return;
+
+        PlayerState* state = GetState(player);
+        if (!player->IsAlive() || player->GetShapeshiftForm() != FORM_CAT)
+        {
+            if (state->lastPoints || state->savedPoints)
+                ComboReset(state);
             return;
         }
 
@@ -161,7 +190,8 @@ public:
     // Before the spell's effects.
     void OnPlayerSpellCast(Player* player, Spell* spell, bool /*skipCheck*/) override
     {
-        if (config.comboEnabled && IsRealClass(player, CLASS_ROGUE))
+        bool const combo = player->getClass() == CLASS_ROGUE ? (config.comboEnabled && IsRealPlayer(player)) : IsComboDruid(player);
+        if (combo)
             ComboOnSpellCast(player, spell);
     }
 
