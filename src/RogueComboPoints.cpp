@@ -1,5 +1,6 @@
 /*
- * mod-class-tweaks (Rogue): combo points follow the rogue from target to target.
+ * mod-class-tweaks (Rogue, Druid): combo points follow the rogue, or the druid in Cat Form, from
+ * target to target.
  *
  * Based on buildthehomelab/wow-mod-forever-rogue (MIT), rewritten to be event driven:
  *
@@ -165,5 +166,13 @@ namespace ClassTweaks
 
         if (state->savedPoints && Now() > state->savedUntil)
             state->savedPoints = 0;
+    }
+
+    // Forget tracked and saved points (rogue or druid dead, druid out of Cat Form).
+    void ComboReset(PlayerState* state)
+    {
+        state->lastPoints = 0;
+        state->lastTarget.Clear();
+        state->savedPoints = 0;
     }
 }

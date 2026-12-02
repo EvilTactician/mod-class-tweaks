@@ -1,10 +1,10 @@
-# Class Tweaks 1.1
+# Class Tweaks 1.2
 
 <div align="center">
 
 ![Interface Version](https://img.shields.io/badge/Interface-30300-blue)
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-1.1.6-green)](https://github.com/EvilTactician/mod-class-tweaks)
+[![Version](https://img.shields.io/badge/Version-1.2.0-green)](https://github.com/EvilTactician/mod-class-tweaks)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 **AzerothCore module (WotLK 3.3.5a) with class quality-of-life and balance tweaks. No client patch needed. Only real players are affected; playerbots keep stock behaviour. Every feature can be switched off or tuned in `mod_class_tweaks.conf`.**
@@ -33,6 +33,10 @@ rather than silently treating bots as players.
   creature's own Nature immunity. Other rogues, bots, players and temporary immunities are unaffected.
 - **Rupture**: damage multiplier.
 
+## Druid
+
+- **Combo points follow you in Cat Form**, the same as the rogue feature (own toggle). Other forms are unchanged.
+
 ## Priest
 
 - **Smite and Holy Fire**: damage multiplier against creatures (not in Shadowform; PvP untouched).
@@ -57,7 +61,7 @@ rather than silently treating bots as players.
 The worldserver log shows on startup:
 
 ```
-mod-class-tweaks 1.1.6: N rogue poison enchants found (N poison items, N proc spells).
+mod-class-tweaks 1.2.0: N rogue poison enchants found (N poison items, N proc spells).
 mod-class-tweaks: Find Weakness poison bypass ready (N spells).
 mod-class-tweaks: N Holy Concentration ranks found.
 ```

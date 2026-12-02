@@ -24,7 +24,7 @@ class SpellInfo;
 class Unit;
 class WorldPacket;
 
-#define CLASS_TWEAKS_VERSION "1.1.6"
+#define CLASS_TWEAKS_VERSION "1.2.0"
 
 namespace ClassTweaks
 {
@@ -33,6 +33,9 @@ namespace ClassTweaks
         // Rogue: combo points follow the rogue
         bool comboEnabled = true;
         uint32 comboKeepAfterKill = 20000;
+
+        // Druid: the same combo point behaviour in Cat Form (shares comboKeepAfterKill)
+        bool druidComboEnabled = true;
 
         // Rogue: quick lockpick
         bool lockpickRightClick = true;
@@ -148,10 +151,18 @@ namespace ClassTweaks
         return target && !target->GetCharmerOrOwnerPlayerOrPlayerItself();
     }
 
-    // Rogue: combo points (RogueComboPoints.cpp)
+    // Combo points, rogues and druids in Cat Form (RogueComboPoints.cpp)
     void ComboOnSelect(Player* player, ObjectGuid guid);
     void ComboOnSpellCast(Player* player, Spell* spell);
     void ComboOnUpdate(Player* player, PlayerState* state);
+    void ComboReset(PlayerState* state);
+
+    // A real-player druid in Cat Form with the druid option on.
+    inline bool IsComboDruid(Player const* player)
+    {
+        return config.druidComboEnabled && player->getClass() == CLASS_DRUID
+            && player->GetShapeshiftForm() == FORM_CAT && IsRealPlayer(player);
+    }
 
     // Rogue: quick lockpick (RogueQuickLockpick.cpp)
     bool LockpickOnOpenItem(Player* player, WorldPacket const& packet);  // false = packet handled
