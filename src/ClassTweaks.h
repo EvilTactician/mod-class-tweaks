@@ -24,7 +24,7 @@ class SpellInfo;
 class Unit;
 class WorldPacket;
 
-#define CLASS_TWEAKS_VERSION "1.2.0"
+#define CLASS_TWEAKS_VERSION "1.3.0"
 
 namespace ClassTweaks
 {
@@ -54,6 +54,13 @@ namespace ClassTweaks
 
         // Rogue: Rupture
         float ruptureMultiplier = 1.0f;       // 1.0 = stock
+
+        // Hunter
+        float spiritBondHealMultiplier = 2.0f;  // 1.0 = stock
+        uint32 invigorationManaPct = 2;         // stock 1
+        uint32 invigorationPetFocus = 15;       // 0 = none
+        bool ferociousInspirationAllDamage = true;
+        uint32 cobraStrikesChance[3] = { 30, 60, 100 };  // 0 = stock for that rank
 
         // Priest
         float smiteHolyFireMultiplier = 1.0f; // 1.0 = stock
@@ -189,6 +196,14 @@ namespace ClassTweaks
     void RogueOnSpellCheckCast(Spell* spell, SpellInfo const* spellInfo, SpellCastResult& res);
     void RogueOnSpellDamage(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo);
     void RogueOnPeriodicDamage(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo);
+
+    // Hunter (HunterBalance.cpp)
+    void HunterBalanceOnStartup();
+    void HunterOnHeal(Unit* target, uint32& heal, SpellInfo const* spellInfo);
+    void HunterOnSpellCast(Player* hunter, SpellInfo const* spellInfo);
+    void HunterOnSpellDamage(Unit* attacker, int32& damage, SpellInfo const* spellInfo);
+    void HunterOnPeriodicDamage(Unit* attacker, uint32& damage, SpellInfo const* spellInfo);
+    void HunterOnMeleeDamage(Unit* attacker, uint32& damage);
 
     // Priest (PriestBalance.cpp)
     void PriestBalanceOnStartup();

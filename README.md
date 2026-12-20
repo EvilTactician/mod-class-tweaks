@@ -1,10 +1,10 @@
-# Class Tweaks 1.2
+# Class Tweaks 1.3
 
 <div align="center">
 
 ![Interface Version](https://img.shields.io/badge/Interface-30300-blue)
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-1.2.0-green)](https://github.com/EvilTactician/mod-class-tweaks)
+[![Version](https://img.shields.io/badge/Version-1.3.0-green)](https://github.com/EvilTactician/mod-class-tweaks)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 **AzerothCore module (WotLK 3.3.5a) with class quality-of-life and balance tweaks. No client patch needed. Only real players are affected; playerbots keep stock behaviour. Every feature can be switched off or tuned in `mod_class_tweaks.conf`.**
@@ -37,6 +37,16 @@ rather than silently treating bots as players.
 
 - **Combo points follow you in Cat Form**, the same as the rogue feature (own toggle). Other forms are unchanged.
 
+## Hunter
+
+Aimed at making Beast Mastery competitive with Marksmanship and making skipped talents worth taking.
+
+- **Spirit Bond**: health ticks on you and your pet heal twice as much (configurable).
+- **Invigoration**: restores 2% mana instead of 1%, and gives your pet 15 focus.
+- **Ferocious Inspiration**: the 3/6/9% damage bonus applies to all damage done by you and your pet, not just
+  Arcane Shot and Steady Shot.
+- **Cobra Strikes**: proc chance 30/60/100% instead of 20/40/60% (also for playerbot hunters).
+
 ## Priest
 
 - **Smite and Holy Fire**: damage multiplier against creatures (not in Shadowform; PvP untouched).
@@ -61,8 +71,9 @@ rather than silently treating bots as players.
 The worldserver log shows on startup:
 
 ```
-mod-class-tweaks 1.2.0: N rogue poison enchants found (N poison items, N proc spells).
+mod-class-tweaks 1.3.0: N rogue poison enchants found (N poison items, N proc spells).
 mod-class-tweaks: Find Weakness poison bypass ready (N spells).
+mod-class-tweaks: Hunter tweaks ready (Spirit Bond N spells, Ferocious Inspiration 3 ranks, Invigoration stock 1%, Cobra Strikes 3 of 3 ranks changed).
 mod-class-tweaks: N Holy Concentration ranks found.
 ```
 
@@ -109,7 +120,7 @@ No answer to `TALENTS HELLO` means the module isn't installed or the feature is 
 
 - `src/ClassTweaksScripts.cpp` — config, hooks (each registered only for what it uses), chat command
 - `src/RogueComboPoints.cpp`, `src/RogueQuickLockpick.cpp`, `src/RoguePoisons.cpp`, `src/RogueBalance.cpp`
-- `src/PriestBalance.cpp`
+- `src/HunterBalance.cpp`, `src/PriestBalance.cpp`
 - `src/TalentReset.cpp`
 - `src/ClassTweaks.h` — shared state and the playerbot check
 - `data/sql/db-world/mod_class_tweaks_spell_scripts.sql` — binds the Holy AoE spell script
