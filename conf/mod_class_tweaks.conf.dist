@@ -130,6 +130,56 @@ ClassTweaks.Rogue.Rupture.DamageMultiplier = 1.5
 ClassTweaks.Druid.ComboPoints.Enable = 1
 
 ###################################################################################################
+# HUNTER
+###################################################################################################
+
+#
+#    ClassTweaks.Hunter.SpiritBond.HealMultiplier
+#        Description: Multiplies each Spirit Bond health tick on you and your pet (stock: 1%/2% of
+#                     maximum health every 10 sec). Same interval, larger ticks. 1.0 = stock.
+#        Default:     2.0
+#
+
+ClassTweaks.Hunter.SpiritBond.HealMultiplier = 2.0
+
+#
+#    ClassTweaks.Hunter.Invigoration.ManaPct
+#    ClassTweaks.Hunter.Invigoration.PetFocus
+#        Description: When Invigoration triggers (your pet's special attack crits), you regain
+#                     ManaPct % of your maximum mana instead of 1%, and your pet gains PetFocus
+#                     focus. 1 (ManaPct) and 0 (PetFocus) = stock.
+#        Default:     2 (ManaPct), 15 (PetFocus)
+#
+
+ClassTweaks.Hunter.Invigoration.ManaPct = 2
+ClassTweaks.Hunter.Invigoration.PetFocus = 15
+
+#
+#    ClassTweaks.Hunter.FerociousInspiration.AllDamage
+#        Description: The talent's 3/6/9% bonus applies to all damage done by you and your pet
+#                     (auto attacks, every shot, stings, pet attacks and abilities) instead of only
+#                     Arcane Shot and Steady Shot. The 1/2/3% party and raid aura is unchanged.
+#        Default:     1
+#
+
+ClassTweaks.Hunter.FerociousInspiration.AllDamage = 1
+
+#
+#    ClassTweaks.Hunter.CobraStrikes.ChanceRank1
+#    ClassTweaks.Hunter.CobraStrikes.ChanceRank2
+#    ClassTweaks.Hunter.CobraStrikes.ChanceRank3
+#        Description: Chance, in percent, that a critical Arcane Shot, Steady Shot or Kill Shot
+#                     makes your pet's next special attacks critical (stock 20/40/60). 0 = stock for
+#                     that rank. Unlike the other settings this also applies to playerbot hunters,
+#                     and changing it needs a worldserver restart.
+#        Default:     30, 60, 100
+#
+
+ClassTweaks.Hunter.CobraStrikes.ChanceRank1 = 30
+ClassTweaks.Hunter.CobraStrikes.ChanceRank2 = 60
+ClassTweaks.Hunter.CobraStrikes.ChanceRank3 = 100
+
+###################################################################################################
 # PRIEST
 ###################################################################################################
 

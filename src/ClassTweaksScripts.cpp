@@ -79,6 +79,16 @@ public:
 
         config.ruptureMultiplier       = Multiplier("ClassTweaks.Rogue.Rupture.DamageMultiplier", 1.5f);
 
+        // Hunter
+        config.spiritBondHealMultiplier      = Multiplier("ClassTweaks.Hunter.SpiritBond.HealMultiplier", 2.0f);
+        config.invigorationManaPct           = sConfigMgr->GetOption<uint32>("ClassTweaks.Hunter.Invigoration.ManaPct", 2);
+        config.invigorationPetFocus          = sConfigMgr->GetOption<uint32>("ClassTweaks.Hunter.Invigoration.PetFocus", 15);
+        config.ferociousInspirationAllDamage = sConfigMgr->GetOption<bool>("ClassTweaks.Hunter.FerociousInspiration.AllDamage", true);
+        // Read at startup only (see HunterBalance.cpp); a reload changes nothing until restart.
+        config.cobraStrikesChance[0]         = sConfigMgr->GetOption<uint32>("ClassTweaks.Hunter.CobraStrikes.ChanceRank1", 30);
+        config.cobraStrikesChance[1]         = sConfigMgr->GetOption<uint32>("ClassTweaks.Hunter.CobraStrikes.ChanceRank2", 60);
+        config.cobraStrikesChance[2]         = sConfigMgr->GetOption<uint32>("ClassTweaks.Hunter.CobraStrikes.ChanceRank3", 100);
+
         // Priest
         config.smiteHolyFireMultiplier     = Multiplier("ClassTweaks.Priest.SmiteHolyFire.DamageMultiplier", 1.25f);
         config.holyConcentrationAoE        = sConfigMgr->GetOption<bool>("ClassTweaks.Priest.HolyConcentration.AoEProcs", true);
@@ -93,6 +103,7 @@ public:
     {
         PoisonBuildTables();
         RogueBalanceOnStartup();
+        HunterBalanceOnStartup();
         PriestBalanceOnStartup();
     }
 };
@@ -231,6 +242,12 @@ public:
     // After the cast's effects (instant and cast-time spells; poisons and Pick Lock are both).
     void OnSpellCast(Spell* spell, Unit* caster, SpellInfo const* spellInfo, bool /*skipCheck*/) override
     {
+        if (Player* hunter = AsRealClass(caster, CLASS_HUNTER))
+        {
+            HunterOnSpellCast(hunter, spellInfo);
+            return;
+        }
+
         Player* player = AsRealClass(caster, CLASS_ROGUE);
         if (!player)
             return;
@@ -260,13 +277,16 @@ class ClassTweaksUnitScript : public UnitScript
 {
 public:
     ClassTweaksUnitScript() : UnitScript("ClassTweaksUnitScript", true,
-        { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK, UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN }) { }
+        { UNITHOOK_MODIFY_PERIODIC_DAMAGE_AURAS_TICK, UNITHOOK_MODIFY_SPELL_DAMAGE_TAKEN,
+          UNITHOOK_MODIFY_MELEE_DAMAGE, UNITHOOK_MODIFY_HEAL_RECEIVED }) { }
 
     // Direct spell damage, after the target's class mitigation.
     void ModifySpellDamageTaken(Unit* target, Unit* attacker, int32& damage, SpellInfo const* spellInfo) override
     {
         if (!attacker || !spellInfo)
             return;
+
+        HunterOnSpellDamage(attacker, damage, spellInfo);
 
         switch (spellInfo->SpellFamilyName)
         {
@@ -276,11 +296,15 @@ public:
         }
     }
 
-    // Each damage-over-time tick, before the target's mitigation.
+    // Each damage-over-time tick, before the target's mitigation. (The core also calls this for
+    // heal-over-time ticks; Ferocious Inspiration only counts damage, see ModifyHealReceived.)
     void ModifyPeriodicDamageAurasTick(Unit* target, Unit* attacker, uint32& damage, SpellInfo const* spellInfo) override
     {
         if (!attacker || !spellInfo)
             return;
+
+        if (!spellInfo->IsPositive())
+            HunterOnPeriodicDamage(attacker, damage, spellInfo);
 
         switch (spellInfo->SpellFamilyName)
         {
@@ -288,6 +312,20 @@ public:
             case SPELLFAMILY_PRIEST: PriestOnPeriodicDamage(target, attacker, damage, spellInfo); break;
             default: break;
         }
+    }
+
+    // Auto attacks, before the target's mitigation.
+    void ModifyMeleeDamage(Unit* /*target*/, Unit* attacker, uint32& damage) override
+    {
+        if (attacker)
+            HunterOnMeleeDamage(attacker, damage);
+    }
+
+    // Heals. Periodic ticks pass (target, caster) in that order; Spirit Bond is only periodic.
+    void ModifyHealReceived(Unit* target, Unit* /*healer*/, uint32& heal, SpellInfo const* spellInfo) override
+    {
+        if (spellInfo)
+            HunterOnHeal(target, heal, spellInfo);
     }
 };
 
