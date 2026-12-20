@@ -4,7 +4,7 @@
 
 ![Interface Version](https://img.shields.io/badge/Interface-30300-blue)
 ![WoW Version](https://img.shields.io/badge/WoW-3.3.5a-orange)
-[![Version](https://img.shields.io/badge/Version-1.3.1-green)](https://github.com/EvilTactician/mod-class-tweaks)
+[![Version](https://img.shields.io/badge/Version-1.3.2-green)](https://github.com/EvilTactician/mod-class-tweaks)
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 **AzerothCore module (WotLK 3.3.5a) with class quality-of-life and balance tweaks. No client patch needed. Only real players are affected; playerbots keep stock behaviour. Every feature can be switched off or tuned in `mod_class_tweaks.conf`.**
@@ -71,7 +71,7 @@ Aimed at making Beast Mastery competitive with Marksmanship and making skipped t
 The worldserver log shows on startup:
 
 ```
-mod-class-tweaks 1.3.1: N rogue poison enchants found (N poison items, N proc spells).
+mod-class-tweaks 1.3.2: N rogue poison enchants found (N poison items, N proc spells).
 mod-class-tweaks: Find Weakness poison bypass ready (N spells).
 mod-class-tweaks: Hunter tweaks ready (Spirit Bond N spells, Ferocious Inspiration 3 ranks, Invigoration stock 1%, Cobra Strikes 3 of 3 ranks changed).
 mod-class-tweaks: N Holy Concentration ranks found.

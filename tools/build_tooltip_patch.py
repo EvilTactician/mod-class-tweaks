@@ -59,6 +59,7 @@ SPELL_FIELDS = 234
 F_ID = 0
 F_PROC_CHANCE = 35
 F_DIE_SIDES = 74          # 3 effects
+F_POINTS_PER_LEVEL = 77   # 3 effects, float
 F_BASE_POINTS = 80        # 3 effects
 F_NAME = 136              # enUS
 F_DESCRIPTION = 170       # enUS
@@ -97,12 +98,16 @@ FEROCIOUS_INSPIRATION_TEXT = ("All party and raid members have all damage increa
 
 COBRA_STRIKES = {53256: 20, 53259: 40, 53260: 60}
 
-# id: (effect 0 base points, die sides) or (..., effect 1 base points) for Holy Fire's damage over time.
-SMITE = {585: (12, 5), 591: (24, 7), 598: (53, 9), 984: (90, 15), 1004: (149, 21), 6060: (211, 29),
-         10933: (286, 37), 10934: (370, 45), 25363: (404, 49), 25364: (544, 67), 48122: (603, 73), 48123: (706, 87)}
-HOLY_FIRE = {14914: (101, 27, 2), 15262: (136, 37, 3), 15263: (199, 53, 5), 15264: (266, 73, 7), 15265: (347, 93, 9),
-             15266: (429, 117, 12), 15267: (528, 143, 15), 15261: (638, 173, 17), 25384: (704, 191, 20),
-             48134: (731, 197, 40), 48135: (889, 241, 49)}
+# id: (effect 0 base points, die sides, points per level) or (..., effect 1 base points) for Holy
+# Fire's damage over time. Points per level are added up to the rank's max level, so they're
+# multiplied too.
+SMITE = {585: (12, 5, 0.5), 591: (24, 7, 0.6), 598: (53, 9, 0.9), 984: (90, 15, 1.3), 1004: (149, 21, 1.6),
+         6060: (211, 29, 2.0), 10933: (286, 37, 2.3), 10934: (370, 45, 2.7), 25363: (404, 49, 3.4),
+         25364: (544, 67, 4.1), 48122: (603, 73, 5.0), 48123: (706, 87, 6.0)}
+HOLY_FIRE = {14914: (101, 27, 1.5, 2), 15262: (136, 37, 1.7, 3), 15263: (199, 53, 2.0, 5), 15264: (266, 73, 2.2, 7),
+             15265: (347, 93, 2.5, 9), 15266: (429, 117, 2.9, 12), 15267: (528, 143, 3.2, 15),
+             15261: (638, 173, 3.4, 17), 25384: (704, 191, 3.6, 20), 48134: (731, 197, 4.0, 40),
+             48135: (889, 241, 5.0, 49)}
 
 HOLY_CONCENTRATION = {34753: 34754, 34859: 63724, 34860: 63725}
 HOLY_CONCENTRATION_TEXT = ("Your mana regeneration from spirit is increased by $%ds1%% for $%dd after you critically heal with "
@@ -195,6 +200,9 @@ class SpellDbc:
 
     def set(self, spell_id, field, value):
         struct.pack_into("<i" if value < 0 else "<I", self.data, self.rows[spell_id] + field * 4, value)
+
+    def set_float(self, spell_id, field, value):
+        struct.pack_into("<f", self.data, self.rows[spell_id] + field * 4, value)
 
     def string(self, at):
         return self.strings[at:self.strings.index(b"\0", at)].decode("utf-8")
@@ -311,17 +319,18 @@ def build(dbc, conf):
     # Priest: Smite and Holy Fire
     mult = conf.multiplier("ClassTweaks.Priest.SmiteHolyFire.DamageMultiplier")
 
-    def damage(spell, effect, base, die):
+    def damage(spell, effect, base, die, per_level=0.0):
         low, high = rounded((base + 1) * mult), rounded((base + die) * mult)
         dbc.set(spell, F_BASE_POINTS + effect, low - 1)
         dbc.set(spell, F_DIE_SIDES + effect, high - low + 1)
+        dbc.set_float(spell, F_POINTS_PER_LEVEL + effect, per_level * mult)
 
-    for spell, (base, die) in SMITE.items():
+    for spell, (base, die, per_level) in SMITE.items():
         dbc.row(spell, "Smite")
-        damage(spell, 0, base, die)
-    for spell, (base, die, tick) in HOLY_FIRE.items():
+        damage(spell, 0, base, die, per_level)
+    for spell, (base, die, per_level, tick) in HOLY_FIRE.items():
         dbc.row(spell, "Holy Fire")
-        damage(spell, 0, base, die)
+        damage(spell, 0, base, die, per_level)
         damage(spell, 1, tick, 1)
     if mult != 1.0:
         changed.append("Smite and Holy Fire damage x%s" % shown(mult))
