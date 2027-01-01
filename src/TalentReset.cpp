@@ -27,6 +27,7 @@
 #include "StringConvert.h"
 #include "StringFormat.h"
 #include "World.h"
+#include "WorldConfig.h"
 
 namespace
 {
